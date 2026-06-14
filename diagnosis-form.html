@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>填写企业AI诊断信息 - 路来智能</title>
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --panel: #ffffff;
+      --ink: #111827;
+      --muted: #647099;
+      --soft: #98a2bf;
+      --line: #dfe6f5;
+      --field: #fbfcff;
+      --blue: #2547dc;
+      --blue-2: #315df4;
+      --violet: #7243f5;
+      --danger: #dc2626;
+      --shadow: 0 18px 44px rgba(30, 54, 120, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 110px;
+    }
+
+    body {
+      margin: 0;
+      min-width: 1200px;
+      color: var(--ink);
+      font-family: "Inter", "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      background: var(--bg);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .topbar {
+      height: 78px;
+      display: grid;
+      grid-template-columns: 270px 1fr 160px;
+      align-items: center;
+      gap: 24px;
+      padding: 0 66px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 22px;
+      font-weight: 850;
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2450f2, #7142ef);
+      box-shadow: 0 12px 26px rgba(42, 79, 225, 0.22);
+    }
+
+    .steps {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 18px;
+      color: #8a94b5;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .step-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+    }
+
+    .step-pill.active {
+      color: var(--blue);
+      background: #eef4ff;
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      display: grid;
+      place-items: center;
+      color: inherit;
+      border: 1px solid currentColor;
+      border-radius: 50%;
+      font-size: 13px;
+    }
+
+    .topbar .home {
+      height: 42px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #34436c;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      font-weight: 750;
+    }
+
+    .hero {
+      padding: 46px 66px 28px;
+      border-bottom: 1px solid var(--line);
+      background:
+        radial-gradient(circle at 82% 18%, rgba(98, 71, 241, 0.10), transparent 28%),
+        linear-gradient(105deg, #f8fbff 0%, #f2f6ff 100%);
+    }
+
+    .hero-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+    }
+
+    .kicker {
+      color: var(--blue);
+      font-size: 14px;
+      font-weight: 850;
+      letter-spacing: 1.5px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0 0 14px;
+      font-size: 42px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    .intro {
+      max-width: 970px;
+      margin: 0;
+      color: #647099;
+      font-size: 17px;
+      line-height: 1.85;
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 286px minmax(0, 1fr);
+      gap: 28px;
+      max-width: 1320px;
+      margin: 28px auto 116px;
+      padding: 0 20px;
+    }
+
+    .side {
+      position: sticky;
+      top: 100px;
+      height: calc(100vh - 126px);
+      align-self: start;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--panel);
+      box-shadow: 0 10px 28px rgba(30, 54, 120, 0.04);
+      overflow: auto;
+    }
+
+    .side-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 2px 4px 14px;
+      color: #111827;
+      font-size: 15px;
+      font-weight: 850;
+    }
+
+    .progress-chip {
+      padding: 4px 8px;
+      color: var(--blue);
+      border-radius: 999px;
+      background: #eef4ff;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .module-link {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      align-items: center;
+      gap: 10px;
+      min-height: 42px;
+      margin: 4px 0;
+      padding: 7px 9px;
+      color: #53618b;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .module-link:hover,
+    .module-link.active {
+      color: var(--blue);
+      background: #f1f5ff;
+    }
+
+    .module-index {
+      width: 24px;
+      height: 24px;
+      display: grid;
+      place-items: center;
+      color: inherit;
+      border: 1px solid #cfd9f3;
+      border-radius: 50%;
+      font-size: 12px;
+      font-weight: 850;
+    }
+
+    .form-area {
+      display: grid;
+      gap: 20px;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    details.card[open] summary {
+      border-bottom: 1px solid var(--line);
+    }
+
+    summary {
+      list-style: none;
+      cursor: pointer;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .card-head {
+      display: grid;
+      grid-template-columns: 48px 1fr 92px;
+      align-items: center;
+      gap: 16px;
+      padding: 22px 26px;
+    }
+
+    .card-num {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--blue), var(--violet));
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .card h2 {
+      margin: 0 0 7px;
+      font-size: 22px;
+      line-height: 1.25;
+    }
+
+    .card-desc {
+      margin: 0;
+      color: #647099;
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .fold {
+      justify-self: end;
+      color: #8c96b6;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .card-body {
+      padding: 24px 26px 28px;
+    }
+
+    .grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label,
+    .label {
+      color: #263452;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .required {
+      color: var(--danger);
+      margin-left: 3px;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      color: #172033;
+      border: 1px solid #dce4f4;
+      border-radius: 10px;
+      background: var(--field);
+      font: inherit;
+      font-size: 15px;
+      outline: none;
+    }
+
+    input,
+    select {
+      height: 44px;
+      padding: 0 13px;
+    }
+
+    textarea {
+      min-height: 112px;
+      padding: 12px 13px;
+      resize: vertical;
+      line-height: 1.65;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: #8da2ff;
+      box-shadow: 0 0 0 3px rgba(37, 71, 220, 0.10);
+      background: #fff;
+    }
+
+    .option-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .option {
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border: 1px solid #dce4f4;
+      border-radius: 999px;
+      background: #fff;
+      color: #4e5b81;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .option input {
+      width: 15px;
+      height: 15px;
+      padding: 0;
+      accent-color: var(--blue);
+    }
+
+    .hint {
+      color: #96a0bd;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .bottom-actions {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      height: 78px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 66px;
+      border-top: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: 0 -18px 36px rgba(30, 54, 120, 0.08);
+      backdrop-filter: blur(12px);
+    }
+
+    .bottom-tip {
+      color: #647099;
+      font-size: 14px;
+    }
+
+    .bottom-buttons {
+      display: flex;
+      gap: 14px;
+    }
+
+    .btn {
+      height: 46px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 0 22px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      font-size: 15px;
+      font-weight: 850;
+      cursor: pointer;
+    }
+
+    .btn.secondary {
+      color: #34436c;
+      border-color: var(--line);
+      background: #fff;
+    }
+
+    .btn.primary {
+      min-width: 172px;
+      color: #fff;
+      background: linear-gradient(135deg, #244fe9, #7243f5);
+      box-shadow: 0 14px 26px rgba(37, 71, 220, 0.24);
+    }
+
+    svg {
+      width: 22px;
+      height: 22px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  </style>
+</head>
+<body>
+  <nav class="topbar">
+    <a class="brand" href="index.html">
+      <span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4a3 3 0 0 0-3 3v1a3 3 0 0 0 0 6v1a3 3 0 0 0 5.5 1.66"/><path d="M15 4a3 3 0 0 1 3 3v1a3 3 0 0 1 0 6v1a3 3 0 0 1-5.5 1.66"/><path d="M12 5v14"/><path d="M8 9h2"/><path d="M14 9h2"/><path d="M8 14h2"/><path d="M14 14h2"/></svg></span>
+      <span>路来智能</span>
+    </a>
+    <div class="steps" aria-label="诊断步骤">
+      <span class="step-pill active"><span class="step-num">1</span>填写信息</span>
+      <span>/</span>
+      <span class="step-pill"><span class="step-num">2</span>AI分析</span>
+      <span>/</span>
+      <span class="step-pill"><span class="step-num">3</span>生成报告</span>
+    </div>
+    <a class="home" href="index.html">返回首页</a>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="kicker">AI DIAGNOSIS FORM</div>
+      <h1>填写企业AI诊断信息</h1>
+      <p class="intro">请尽量用简洁、真实、具体的语言描述企业现状。信息越完整，AI生成的诊断结果越准确。当前MVP阶段不会自动联网抓取企业信息，诊断结果主要基于用户填写内容生成。</p>
+    </div>
+  </header>
+
+  <main class="shell">
+    <aside class="side" aria-label="填写模块目录">
+      <div class="side-title">
+        <span>填写模块</span>
+        <span class="progress-chip">1/10</span>
+      </div>
+      <a class="module-link active" href="#m1"><span class="module-index">1</span><span>企业基础信息</span></a>
+      <a class="module-link" href="#m2"><span class="module-index">2</span><span>业务模式与客户类型</span></a>
+      <a class="module-link" href="#m3"><span class="module-index">3</span><span>当前核心问题/痛点</span></a>
+      <a class="module-link" href="#m4"><span class="module-index">4</span><span>组织与流程情况</span></a>
+      <a class="module-link" href="#m5"><span class="module-index">5</span><span>已有系统与工具</span></a>
+      <a class="module-link" href="#m6"><span class="module-index">6</span><span>数据情况</span></a>
+      <a class="module-link" href="#m7"><span class="module-index">7</span><span>AI优先解决目标</span></a>
+      <a class="module-link" href="#m8"><span class="module-index">8</span><span>行业与竞争环境</span></a>
+      <a class="module-link" href="#m9"><span class="module-index">9</span><span>近期重大变化</span></a>
+      <a class="module-link" href="#m10"><span class="module-index">10</span><span>诊断约束条件</span></a>
+    </aside>
+
+    <form class="form-area">
+      <details class="card" id="m1" open>
+        <summary class="card-head">
+          <span class="card-num">01</span>
+          <div>
+            <h2>企业基础信息</h2>
+            <p class="card-desc">用于确认诊断对象是谁，智能体需要先知道这是一家什么类型的企业，才能匹配行业经验、诊断框架和对标案例。</p>
+          </div>
+          <span class="fold">展开/收起</span>
+        </summary>
+        <div class="card-body grid cols-2">
+          <div class="field"><label>企业名称<span class="required">*</span></label><input type="text" placeholder="例如：某某智能制造有限公司" required /></div>
+          <div class="field"><label>所属行业<span class="required">*</span></label><select required><option>请选择</option><option>教育培训</option><option>制造业</option><option>零售电商</option><option>企业服务</option><option>法律咨询</option><option>医疗健康</option><option>金融</option><option>政府/事业单位</option><option>其他</option></select></div>
+          <div class="field"><label>企业规模<span class="required">*</span></label><select required><option>请选择</option><option>1-20人</option><option>20-50人</option><option>50-200人</option><option>200-500人</option><option>500人以上</option></select></div>
+          <div class="field"><label>所在地</label><input type="text" placeholder="例如：上海 / 深圳 / 成都" /></div>
+        </div>
+      </details>
+
+      <details class="card" id="m2" open>
+        <summary class="card-head">
+          <span class="card-num">02</span>
+          <div><h2>业务模式与客户类型</h2><p class="card-desc">说明企业主要靠什么业务创造收入，决定后续诊断应围绕销售、交付、运营、生产、客户服务还是内部管理展开。</p></div>
+          <span class="fold">展开/收起</span>
+        </summary>
+        <div class="card-body grid cols-2">
+          <div class="field full"><label>主营产品<span class="required">*</span></label><textarea placeholder="请描述企业主要产品或服务"></textarea></div>
+          <div class="field full"><label>核心业务线</label><textarea placeholder="主要靠哪些业务提供价值、获得收入、支撑经营"></textarea></div>
+          <div class="field full"><span class="label">客户类型</span><div class="option-grid"><label class="option"><input type="checkbox" />B2B</label><label class="option"><input type="checkbox" />B2C</label><label class="option"><input type="checkbox" />B2G</label><label class="option"><input type="checkbox" />混合模式</label></div></div>
+          <div class="field"><label>获客方式</label><textarea placeholder="例如广告投放、渠道转介绍、线索采购、展会等"></textarea></div>
+          <div class="field"><label>销售渠道</label><textarea placeholder="例如直营网销、代理商、门店、平台店铺等"></textarea></div>
+          <div class="field"><label>交付方式</label><textarea placeholder="例如线上交付、项目制交付、到店服务、驻场服务等"></textarea></div>
+          <div class="field"><label>线上线下比例</label><select><option>请选择</option><option>线上为主</option><option>线下为主</option><option>线上线下结合</option><option>自定义比例</option></select></div>
+        </div>
+      </details>
+
+      <details class="card" id="m3" open>
+        <summary class="card-head">
+          <span class="card-num">03</span>
+          <div><h2>当前核心问题/痛点</h2><p class="card-desc">企业当前最想解决的问题，是AI诊断的出发点，用来判断AI应该优先切入哪里。</p></div>
+          <span class="fold">展开/收起</span>
+        </summary>
+        <div class="card-body grid cols-2">
+          <div class="field full"><label>当前最核心的Top 3问题<span class="required">*</span></label><textarea placeholder="请用 1、2、3 编号填写"></textarea></div>
+          <div class="field full"><span class="label">问题影响范围</span><div class="option-grid"><label class="option"><input type="checkbox" />销售</label><label class="option"><input type="checkbox" />市场</label><label class="option"><input type="checkbox" />客服</label><label class="option"><input type="checkbox" />运营</label><label class="option"><input type="checkbox" />交付</label><label class="option"><input type="checkbox" />生产</label><label class="option"><input type="checkbox" />财务</label><label class="option"><input type="checkbox" />人事</label><label class="option"><input type="checkbox" />管理决策</label><label class="option"><input type="checkbox" />其他</label></div></div>
+          <div class="field full"><span class="label">问题紧急程度</span><div class="option-grid"><label class="option"><input name="urgency" type="radio" />高</label><label class="option"><input name="urgency" type="radio" />中</label><label class="option"><input name="urgency" type="radio" />低</label></div></div>
+          <div class="field full"><label>补充说明</label><textarea placeholder="可补充问题背景、影响结果、已有尝试等"></textarea></div>
+        </div>
+      </details>
+
+      <details class="card" id="m4">
+        <summary class="card-head">
+          <span class="card-num">04</span>
+          <div><h2>组织与流程情况</h2><p class="card-desc">AI落地不仅要看技术，还要看组织是否能承接、流程是否清楚。</p></div>
+          <span class="fold">展开/收起</span>
+        </summary>
+        <div class="card-body grid cols-2">
+          <div class="field"><label>关键部门</label><textarea placeholder="例如销售、市场、交付、生产、客服、财务等"></textarea></div>
+          <div class="field"><label>人员规模</label><input type="text" placeholder="例如：销售15人，交付30人" /></div>
+          <div class="field full"><label>核心业务流程</label><textarea placeholder="请描述从获客、销售、交付到售后的主要流程"></textarea></div>
+          <div class="field full"><label>部门协作方式</label><textarea placeholder="例如微信群、飞书、钉钉、会议、表格、系统流转等"></textarea></div>
+          <div class="field full"><span class="label">当前流程是否清晰</span><div class="option-grid"><label class="option"><input name="flow" type="radio" />清晰</label><label class="option"><input name="flow" type="radio" />部分清晰</label><label class="option"><input name="flow" type="radio" />不清晰</label><label class="option"><input name="flow" type="radio" />不确定</label></div></div>
+        </div>
+      </details>
+
+      <details class="card" id="m5">
+        <summary class="card-head">
+          <span class="card-num">05</span>
+          <div><h2>已有系统与工具</h2><p class="card-desc">说明企业目前使用了哪些系统，决定智能体能不能接入现有系统，以及是否需要从零搭建。</p></div>
+          <span class="fold">展开/收起</span>
+        </summary>
+        <div class="card-body grid">
+          <div class="field"><span class="label">企业现有系统<span class="required">*</span></span><div class="option-grid"><label class="option"><input type="checkbox" />Excel</label><label class="option"><input type="checkbox" />企业微信</label><label class="option"><input type="checkbox" />飞书</label><label class="option"><input type="checkbox" />钉钉</label><label class="option"><input type="checkbox" />CRM</label><label class="option"><input type="checkbox" />ERP</label><label class="option"><input type="checkbox" />OA</label><label class="option"><input type="checkbox" />财务系统</label><label class="option"><input type="checkbox" />工单系统</label><label class="option"><input type="checkbox" />知识库</label><label class="option"><input type="checkbox" />数据库</label><label class="option"><input type="checkbox" />自研系统</label><label class="option"><input type="checkbox" />其他</label></div></div>
+          <div class="field"><label>系统使用情况说明</label><textarea placeholder="请说明主要系统的使用深度、覆盖部门和当前问题"></textarea></div>
+          <div class="field"><span class="label">系统之间是否打通</span><div class="option-grid"><label class="option"><input name="integration" type="radio" />已打通</label><label class="option"><input name="integration" type="radio" />部分打通</label><label class="option"><input name="integration" type="radio" />基本没有打通</label><label class="option"><input name="integration" type="radio" />不清楚</label></div></div>
+        </div>
+      </details>
+
+      <details class="card" id="m6">
+        <summary class="card-head">
+          <span class="card-num">06</span>
+          <div><h2>数据情况</h2><p class="card-desc">AI诊断和智能体落地都依赖数据，数据情况会直接影响方案可行性。</p></div>
+          <span class="fold">展开/收起</span>
+        </summary>
+        <div class="card-body grid cols-2">
+          <div class="field full"><label>数据内容<span class="required">*</span></label><textarea placeholder="请说明数据类型、数据规模，如客户数据、订单数据、知识文档、工单记录等"></textarea></div>
+          <div class="field full"><label>数据位置</label><textarea placeholder="请说明数据来源系统、数据存储位置"></textarea></div>
+          <div class="field full"><span class="label">数据形态</span><div class="option-grid"><label class="option"><input name="dataType" type="radio" />结构化数据为主</label><label class="option"><input name="dataType" type="radio" />非结构化文档为主</label><label class="option"><input name="dataType" type="radio" />图片音视频较多</label><label class="option"><input name="dataType" type="radio" />多种数据混合</label><label class="option"><input name="dataType" type="radio" />不清楚</label></div></div>
+          <div class="field"><label>数据质量</label><select><option>请选择</option><option>较好</option><option>一般</option><option>较差</option><option>不清楚</option></select></div>
+          <div class="field"><label>数据更新频率</label><select><option>请选择</option><option>实时更新</option><option>每日更新</option><option>每周更新</option><option>不定期更新</option><option>基本不更新</option></select></div>
+          <div class="field full"><span class="label">数据接入情况</span><div class="option-grid"><label class="option"><input name="dataAccess" type="radio" />可导出</label><label class="option"><input name="dataAccess" type="radio" />可API接入</label><label class="option"><input name="dataAccess" type="radio" />需要人工整理</label><label class="option"><input name="dataAccess" type="radio" />暂不可接入</label><label class="option"><input name="dataAccess" type="radio" />不清楚</label></div></div>
+          <div class="field full"><label>数据安全要求</label><textarea placeholder="请说明权限情况、敏感程度、使用授权、脱敏要求等"></textarea></div>
+        </div>
+      </details>
+
+      <details class="card" id="m7">
+        <summary class="card-head">
+          <span class="card-num">07</span>
+          <div><h2>AI优先解决目标</h2><p class="card-desc">说明企业最希望AI先解决什么问题，用于确定诊断重点和陪跑路线。</p></div>
+          <span class="fold">展开/收起</span>
+        </summary>
+        <div class="card-body grid">
+          <div class="field"><label>AI优先解决目标Top 5<span class="required">*</span></label><textarea placeholder="请按优先级填写，例如 1. 客服自动回复 2. 销售线索评分"></textarea></div>
+          <div class="field"><span class="label">目标类型</span><div class="option-grid"><label class="option"><input type="checkbox" />自动获客</label><label class="option"><input type="checkbox" />销售辅助</label><label class="option"><input type="checkbox" />知识库问答</label><label class="option"><input type="checkbox" />客服提效</label><label class="option"><input type="checkbox" />流程自动化</label><label class="option"><input type="checkbox" />经营分析</label><label class="option"><input type="checkbox" />内容生成</label><label class="option"><input type="checkbox" />员工培训</label><label class="option"><input type="checkbox" />数据分析</label><label class="option"><input type="checkbox" />其他</label></div></div>
+          <div class="field"><label>期望效果</label><textarea placeholder="例如节省时间、降低成本、提升转化、减少错误、提升管理可视化等"></textarea></div>
+        </div>
+      </details>
+
+      <details class="card" id="m8">
+        <summary class="card-head">
+          <span class="card-num">08</span>
+          <div><h2>行业与竞争环境</h2><p class="card-desc">企业诊断不能只看企业内部，也要看企业在市场中的位置。</p></div>
+          <span class="fold">展开/收起</span>
+        </summary>
+        <div class="card-body grid cols-2">
+          <div class="field"><label>企业所处行业</label><input type="text" placeholder="例如：职业教育 / 工业设备 / 法律服务" /></div>
+          <div class="field"><label>细分赛道</label><input type="text" placeholder="例如：成人职业培训 / 汽车零部件" /></div>
+          <div class="field full"><label>主要竞争对手</label><textarea placeholder="请列出主要竞争对手或对标企业"></textarea></div>
+          <div class="field"><label>行业趋势</label><textarea placeholder="请描述行业增长、技术变化、客户需求变化等"></textarea></div>
+          <div class="field"><label>外部压力</label><textarea placeholder="例如价格竞争、客户流失、监管变化、技术升级、同行AI应用等"></textarea></div>
+        </div>
+      </details>
+
+      <details class="card" id="m9">
+        <summary class="card-head">
+          <span class="card-num">09</span>
+          <div><h2>近期重大变化</h2><p class="card-desc">这些信息会影响企业当前诊断结论和AI落地优先级。</p></div>
+          <span class="fold">展开/收起</span>
+        </summary>
+        <div class="card-body grid cols-2">
+          <div class="field"><label>资金情况</label><textarea></textarea></div>
+          <div class="field"><label>战略调整</label><textarea></textarea></div>
+          <div class="field"><label>业务收缩或扩张</label><textarea></textarea></div>
+          <div class="field"><label>组织调整</label><textarea></textarea></div>
+          <div class="field"><label>新产品发布</label><textarea></textarea></div>
+          <div class="field"><label>政策变化</label><textarea></textarea></div>
+          <div class="field full"><label>是否存在其他重大变化</label><textarea></textarea></div>
+        </div>
+      </details>
+
+      <details class="card" id="m10">
+        <summary class="card-head">
+          <span class="card-num">10</span>
+          <div><h2>诊断约束条件</h2><p class="card-desc">约束条件决定最终方案是做轻量MVP、局部试点，还是系统级改造。</p></div>
+          <span class="fold">展开/收起</span>
+        </summary>
+        <div class="card-body grid cols-2">
+          <div class="field"><label>预算范围</label><select><option>暂不确定</option><option>1万以内</option><option>1-5万</option><option>5-20万</option><option>20万以上</option><option>自定义</option></select></div>
+          <div class="field"><label>时间要求</label><select><option>暂不确定</option><option>1周内</option><option>2-4周</option><option>1-3个月</option><option>3个月以上</option></select></div>
+          <div class="field"><label>可投入人力</label><input type="text" placeholder="例如：业务负责人1人，IT支持1人" /></div>
+          <div class="field"><span class="label">系统权限</span><div class="option-grid"><label class="option"><input name="sysAuth" type="radio" />权限充分</label><label class="option"><input name="sysAuth" type="radio" />部分权限</label><label class="option"><input name="sysAuth" type="radio" />权限较少</label><label class="option"><input name="sysAuth" type="radio" />不确定</label></div></div>
+          <div class="field full"><span class="label">数据权限</span><div class="option-grid"><label class="option"><input name="dataAuth" type="radio" />可使用</label><label class="option"><input name="dataAuth" type="radio" />部分可使用</label><label class="option"><input name="dataAuth" type="radio" />暂不可使用</label><label class="option"><input name="dataAuth" type="radio" />不确定</label></div></div>
+          <div class="field"><label>合规要求</label><textarea placeholder="例如隐私保护、行业监管、数据出境、客户授权等"></textarea></div>
+          <div class="field"><label>其他限制</label><textarea placeholder="例如预算审批、团队排期、系统不可改造等"></textarea></div>
+        </div>
+      </details>
+    </form>
+  </main>
+
+  <div class="bottom-actions">
+    <div class="bottom-tip">当前为MVP阶段，建议先填写关键信息，后续可在访谈中补充完善。</div>
+    <div class="bottom-buttons">
+      <button class="btn secondary" type="button">保存草稿</button>
+      <a class="btn primary" href="diagnosis-report.html">生成AI诊断报告 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+    </div>
+  </div>
+</body>
+</html>
