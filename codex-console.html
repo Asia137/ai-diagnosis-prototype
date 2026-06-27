@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Codex 控制台 - 路来智能</title>
+  <style>
+    /* 与 index.html / diagnosis-form.html 保持同一套设计令牌（蓝紫渐变 + 浅底卡片） */
+    :root {
+      --bg: #f6f8fc;
+      --panel: #ffffff;
+      --ink: #111827;
+      --muted: #647099;
+      --soft: #98a2bf;
+      --line: #dfe6f5;
+      --field: #fbfcff;
+      --blue: #2547dc;
+      --blue-2: #315df4;
+      --violet: #7243f5;
+      --green: #16a34a;
+      --amber: #d97706;
+      --danger: #dc2626;
+      --shadow: 0 18px 44px rgba(30, 54, 120, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-width: 1200px;
+      color: var(--ink);
+      font-family: "Inter", "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      background: var(--bg);
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* ===== 顶部导航（沿用表单页 topbar 风格） ===== */
+    .topbar {
+      height: 78px;
+      display: grid;
+      grid-template-columns: 270px 1fr 160px;
+      align-items: center;
+      gap: 24px;
+      padding: 0 66px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 22px;
+      font-weight: 850;
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2450f2, #7142ef);
+      box-shadow: 0 12px 26px rgba(42, 79, 225, 0.22);
+    }
+
+    .nav-links {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 34px;
+      color: #53618b;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .nav-links a.active { color: var(--blue); }
+
+    .topbar .home {
+      height: 42px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #34436c;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      font-weight: 750;
+    }
+
+    /* ===== 头图区 ===== */
+    .hero {
+      padding: 46px 66px 30px;
+      border-bottom: 1px solid var(--line);
+      background:
+        radial-gradient(circle at 82% 18%, rgba(98, 71, 241, 0.10), transparent 28%),
+        linear-gradient(105deg, #f8fbff 0%, #f2f6ff 100%);
+    }
+
+    .hero-inner { max-width: 1280px; margin: 0 auto; }
+
+    .kicker {
+      color: var(--blue);
+      font-size: 14px;
+      font-weight: 850;
+      letter-spacing: 1.5px;
+      margin-bottom: 14px;
+    }
+
+    h1 { margin: 0 0 14px; font-size: 42px; line-height: 1.2; }
+
+    .intro {
+      max-width: 980px;
+      margin: 0 0 26px;
+      color: #647099;
+      font-size: 17px;
+      line-height: 1.85;
+    }
+
+    /* ===== 连通性状态条 ===== */
+    .health-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 20px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.86);
+      box-shadow: 0 10px 28px rgba(30, 54, 120, 0.05);
+    }
+
+    .health-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: #f1f5ff;
+      color: #3a4a78;
+      font-size: 14px;
+      font-weight: 750;
+    }
+
+    .health-chip b { color: var(--blue); font-weight: 850; }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--soft);
+      flex: none;
+    }
+
+    .dot.on { background: var(--green); box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.14); }
+    .dot.off { background: var(--danger); box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.12); }
+    .dot.warn { background: var(--amber); box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.14); }
+
+    .health-spacer { flex: 1; }
+
+    .ghost-btn {
+      height: 38px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 16px;
+      color: #34436c;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .ghost-btn:hover { border-color: #b9c6ef; color: var(--blue); }
+
+    /* ===== 主体 ===== */
+    .shell {
+      max-width: 1280px;
+      margin: 30px auto 110px;
+      padding: 0 20px;
+      display: grid;
+      gap: 26px;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-head {
+      display: grid;
+      grid-template-columns: 48px 1fr auto;
+      align-items: center;
+      gap: 16px;
+      padding: 22px 26px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .card-num {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--blue), var(--violet));
+      font-weight: 900;
+    }
+
+    .card-head h2 { margin: 0 0 6px; font-size: 22px; line-height: 1.25; }
+
+    .card-desc { margin: 0; color: #647099; font-size: 14px; line-height: 1.65; }
+
+    .card-body { padding: 24px 26px 28px; }
+
+    /* ===== 通用按钮 ===== */
+    .btn {
+      height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 0 20px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      font-size: 15px;
+      font-weight: 850;
+      cursor: pointer;
+    }
+
+    .btn.secondary { color: #34436c; border-color: var(--line); background: #fff; }
+    .btn.secondary:hover { border-color: #b9c6ef; color: var(--blue); }
+
+    .btn.primary {
+      color: #fff;
+      background: linear-gradient(135deg, #244fe9, #7243f5);
+      box-shadow: 0 14px 26px rgba(37, 71, 220, 0.24);
+    }
+
+    .btn.danger { color: var(--danger); border-color: #f3cccc; background: #fff5f5; }
+    .btn.danger:hover { background: #ffecec; }
+
+    .btn.small { height: 36px; padding: 0 14px; font-size: 13px; }
+
+    /* ===== Skills 列表 ===== */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .toolbar .tip { color: #8a94b5; font-size: 13px; }
+
+    .skill-list { display: grid; gap: 14px; }
+
+    .skill-item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: start;
+      padding: 18px 20px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--field);
+    }
+
+    .skill-item h3 {
+      margin: 0 0 6px;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .skill-tag {
+      padding: 3px 10px;
+      color: var(--violet);
+      background: #f3edff;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .skill-item p { margin: 0 0 8px; color: #4e5b81; font-size: 14px; line-height: 1.6; }
+
+    .skill-body-preview {
+      margin: 0;
+      padding: 10px 12px;
+      max-height: 110px;
+      overflow: auto;
+      color: #5b678c;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-family: "SFMono-Regular", Consolas, "Microsoft YaHei", monospace;
+      font-size: 12.5px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .skill-actions { display: flex; flex-direction: column; gap: 10px; }
+
+    .empty {
+      padding: 34px;
+      text-align: center;
+      color: #98a2bf;
+      border: 1px dashed #cdd8f0;
+      border-radius: 14px;
+      background: #fbfcff;
+      font-size: 14px;
+    }
+
+    /* ===== 字段（沿用表单页输入风格） ===== */
+    .grid { display: grid; gap: 18px; }
+    .cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    .field { display: grid; gap: 8px; }
+    .field.full { grid-column: 1 / -1; }
+
+    label, .label { color: #263452; font-size: 14px; font-weight: 800; }
+    .required { color: var(--danger); margin-left: 3px; }
+
+    input, select, textarea {
+      width: 100%;
+      color: #172033;
+      border: 1px solid #dce4f4;
+      border-radius: 10px;
+      background: var(--field);
+      font: inherit;
+      font-size: 15px;
+      outline: none;
+    }
+
+    input, select { height: 44px; padding: 0 13px; }
+
+    textarea {
+      min-height: 96px;
+      padding: 12px 13px;
+      resize: vertical;
+      line-height: 1.65;
+    }
+
+    textarea.code {
+      min-height: 180px;
+      font-family: "SFMono-Regular", Consolas, "Microsoft YaHei", monospace;
+      font-size: 13.5px;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: #8da2ff;
+      box-shadow: 0 0 0 3px rgba(37, 71, 220, 0.10);
+      background: #fff;
+    }
+
+    input[readonly] { background: #f1f3fa; color: #6b7494; }
+
+    .hint { color: #96a0bd; font-size: 13px; line-height: 1.55; }
+
+    /* ===== web_search 分段选择 ===== */
+    .segmented { display: inline-flex; gap: 8px; flex-wrap: wrap; }
+
+    .seg {
+      min-height: 42px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border: 1px solid #dce4f4;
+      border-radius: 999px;
+      background: #fff;
+      color: #4e5b81;
+      font-size: 14px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    .seg input { width: 15px; height: 15px; padding: 0; accent-color: var(--blue); }
+    .seg.checked { color: var(--blue); border-color: #9db3ff; background: #eef4ff; }
+
+    /* ===== MCP servers ===== */
+    .mcp-list { display: grid; gap: 16px; }
+
+    .mcp-row {
+      position: relative;
+      padding: 18px 20px 20px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--field);
+    }
+
+    .mcp-row .row-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .mcp-row .row-head strong { color: #3a4a78; font-size: 14px; }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #fff;
+      color: #8c96b6;
+      cursor: pointer;
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .icon-btn:hover { color: var(--danger); border-color: #f3cccc; }
+
+    .config-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 24px;
+      padding-top: 22px;
+      border-top: 1px solid var(--line);
+    }
+
+    .config-actions .left { color: #8a94b5; font-size: 13px; }
+
+    /* ===== 模态框（新增 / 编辑 skill） ===== */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      background: rgba(15, 23, 42, 0.42);
+      backdrop-filter: blur(3px);
+    }
+
+    .modal-mask[hidden] { display: none; }
+
+    .modal {
+      width: 640px;
+      max-width: 100%;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 30px 80px rgba(30, 54, 120, 0.32);
+      overflow: hidden;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 24px;
+      color: #fff;
+      background: linear-gradient(135deg, #243fd2, #563eee);
+    }
+
+    .modal-head h3 { margin: 0; font-size: 19px; }
+
+    .modal-head .icon-btn {
+      border-color: rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+
+    .modal-head .icon-btn:hover { background: rgba(255, 255, 255, 0.22); color: #fff; }
+
+    .modal-body { padding: 22px 24px; overflow: auto; display: grid; gap: 18px; }
+
+    .modal-foot {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      padding: 16px 24px;
+      border-top: 1px solid var(--line);
+      background: #fbfcff;
+    }
+
+    /* ===== Toast 提示 ===== */
+    .toast-wrap {
+      position: fixed;
+      right: 26px;
+      bottom: 26px;
+      z-index: 80;
+      display: grid;
+      gap: 10px;
+    }
+
+    .toast {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 18px;
+      border-radius: 12px;
+      background: #0f172a;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.28);
+      animation: toast-in 0.22s ease;
+    }
+
+    .toast.ok { background: linear-gradient(135deg, #1f8f4e, #15a35a); }
+    .toast.err { background: linear-gradient(135deg, #c62b2b, #dc2626); }
+    .toast .toast-dot { width: 8px; height: 8px; border-radius: 50%; background: #fff; opacity: 0.85; }
+
+    @keyframes toast-in {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    svg.ic {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .loading { color: #98a2bf; font-size: 14px; padding: 8px 2px; }
+  </style>
+</head>
+<body>
+  <!-- ===== 顶部导航 ===== -->
+  <nav class="topbar">
+    <a class="brand" href="index.html">
+      <span class="logo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:22px;height:22px"><path d="M9 4a3 3 0 0 0-3 3v1a3 3 0 0 0 0 6v1a3 3 0 0 0 5.5 1.66"/><path d="M15 4a3 3 0 0 1 3 3v1a3 3 0 0 1 0 6v1a3 3 0 0 1-5.5 1.66"/><path d="M12 5v14"/><path d="M8 9h2"/><path d="M14 9h2"/><path d="M8 14h2"/><path d="M14 14h2"/></svg></span>
+      <span>路来智能</span>
+    </a>
+    <div class="nav-links" aria-label="主导航">
+      <a href="index.html">首页</a>
+      <a href="diagnosis-form.html">开始诊断</a>
+      <a href="codex-console.html" class="active">Codex 控制台</a>
+    </div>
+    <a class="home" href="index.html">返回首页</a>
+  </nav>
+
+  <!-- ===== 头图 + 连通性状态 ===== -->
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="kicker">CODEX CONSOLE</div>
+      <h1>Codex 控制台</h1>
+      <p class="intro">在这里管理诊断智能体所使用的 Codex 能力：维护 <b>Skills（技能）</b> 决定何时自动触发专项知识，配置 <b>Tools / 联网 / 模型 / MCP 服务</b> 决定诊断的运行方式。所有改动通过本机后端写入 <code>.codex/</code>，下次发起诊断时由 codex 自动加载。</p>
+
+      <div class="health-bar" id="healthBar">
+        <span class="loading">正在检测后端与 Codex 连通性…</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- ===== 模块一：Skills 管理 ===== -->
+    <section class="card" id="skillsSection">
+      <div class="card-head">
+        <span class="card-num">S</span>
+        <div>
+          <h2>Skills 技能管理</h2>
+          <p class="card-desc">每个 Skill 是一个 <code>SKILL.md</code> 文件，开头的 <b>name / description</b> 是它的「触发说明书」：Codex 会读取 description 判断当前任务是否需要该技能，命中即自动加载正文知识。description 写得越具体（覆盖场景、关键词、何时使用），自动触发越精准。</p>
+        </div>
+        <button class="btn primary" id="btnAddSkill" type="button">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+          新增 Skill
+        </button>
+      </div>
+      <div class="card-body">
+        <div class="toolbar">
+          <span class="tip">读取自 <code>.codex/skills/&lt;name&gt;/SKILL.md</code></span>
+          <button class="ghost-btn" id="btnReloadSkills" type="button">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>
+            刷新列表
+          </button>
+        </div>
+        <div class="skill-list" id="skillList">
+          <div class="loading">加载中…</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 模块二：Tools / 配置 ===== -->
+    <section class="card" id="configSection">
+      <div class="card-head">
+        <span class="card-num">T</span>
+        <div>
+          <h2>Tools 与运行配置</h2>
+          <p class="card-desc">控制诊断运行时的联网检索、推理模型、沙箱安全级别与 MCP 工具服务。配置写入 <code>.codex/config.toml</code>，对后续每一次诊断生效。</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="grid">
+          <!-- web_search -->
+          <div class="field full">
+            <span class="label">联网检索 web_search</span>
+            <div class="segmented" id="webSearchGroup">
+              <label class="seg"><input type="radio" name="web_search" value="live" />实时联网 live</label>
+              <label class="seg"><input type="radio" name="web_search" value="cached" />缓存优先 cached</label>
+              <label class="seg"><input type="radio" name="web_search" value="disabled" />关闭 disabled</label>
+            </div>
+            <p class="hint">live：诊断时允许 Codex 实时联网检索行业资料；cached：优先使用缓存、必要时联网；disabled：完全离线，仅依据用户填写内容分析。</p>
+          </div>
+
+          <div class="grid cols-2">
+            <!-- model -->
+            <div class="field">
+              <label for="cfgModel">推理模型 model</label>
+              <input type="text" id="cfgModel" placeholder="例如：gpt-5.1-codex / 留空使用 codex 默认" />
+              <p class="hint">留空则使用 Codex CLI 自身默认模型。</p>
+            </div>
+            <!-- sandbox -->
+            <div class="field">
+              <label for="cfgSandbox">沙箱安全级别 sandbox</label>
+              <select id="cfgSandbox">
+                <option value="read-only">read-only（只读，推荐）</option>
+                <option value="workspace-write">workspace-write（可写工作区）</option>
+                <option value="danger-full-access">danger-full-access（完全访问）</option>
+              </select>
+              <p class="hint">诊断为纯分析任务，建议保持 read-only：只读分析、不写盘、不执行系统命令。</p>
+            </div>
+          </div>
+
+          <!-- MCP servers -->
+          <div class="field full">
+            <div class="toolbar">
+              <span class="label">MCP 工具服务（mcp_servers）</span>
+              <button class="ghost-btn" id="btnAddMcp" type="button">
+                <svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                添加 MCP 服务
+              </button>
+            </div>
+            <p class="hint" style="margin:-4px 0 4px">通过 MCP（Model Context Protocol）为 Codex 接入外部工具/数据源。每条服务对应 <code>config.toml</code> 中的一个 <code>[mcp_servers.&lt;name&gt;]</code>，由后端按 command + args 启动。</p>
+            <div class="mcp-list" id="mcpList"></div>
+            <div class="empty" id="mcpEmpty" hidden>暂无 MCP 服务，点击右上角「添加 MCP 服务」即可新增。</div>
+          </div>
+        </div>
+
+        <div class="config-actions">
+          <div class="left">改动需点击「保存配置」后才会写入 <code>.codex/config.toml</code> 并对下次诊断生效。</div>
+          <div style="display:flex;gap:12px">
+            <button class="btn secondary" id="btnReloadConfig" type="button">放弃改动并重载</button>
+            <button class="btn primary" id="btnSaveConfig" type="button">
+              <svg class="ic" viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg>
+              保存配置
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== Skill 新增 / 编辑 模态框 ===== -->
+  <div class="modal-mask" id="skillModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="skillModalTitle">
+      <div class="modal-head">
+        <h3 id="skillModalTitle">新增 Skill</h3>
+        <button class="icon-btn" id="skillModalClose" type="button" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="skillName">名称 name<span class="required">*</span></label>
+          <input type="text" id="skillName" placeholder="英文/数字/连字符，作为目录名，例如：manufacturing-diagnosis" />
+          <p class="hint" id="skillNameHint">将写入 <code>.codex/skills/&lt;name&gt;/SKILL.md</code>。编辑已有 skill 时名称不可修改。</p>
+        </div>
+        <div class="field">
+          <label for="skillDesc">描述 description<span class="required">*</span></label>
+          <textarea id="skillDesc" placeholder="说明这个技能解决什么、在什么场景/关键词下应当被触发。例如：当诊断对象属于制造业、涉及生产质检/设备维护/供应链时使用本技能…"></textarea>
+          <p class="hint">这是 Codex 自动触发的依据，建议写明「适用场景 + 触发关键词 + 何时使用」。</p>
+        </div>
+        <div class="field">
+          <label for="skillBody">正文 body（Markdown）</label>
+          <textarea id="skillBody" class="code" placeholder="# 技能正文&#10;在此写入该技能的专业知识、诊断框架、检查清单、话术模板等。&#10;- 支持 Markdown&#10;- 命中触发后会作为上下文提供给 Codex"></textarea>
+          <p class="hint">正文紧跟在 name/description 之后写入同一个 SKILL.md。</p>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn secondary" id="skillCancel" type="button">取消</button>
+        <button class="btn primary" id="skillSave" type="button">保存 Skill</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 容器 -->
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script src="assets/js/console.js"></script>
+</body>
+</html>

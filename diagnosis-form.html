@@ -465,6 +465,180 @@
       stroke-linecap: round;
       stroke-linejoin: round;
     }
+
+    /* ===== 分析中遮罩（默认隐藏，.show 时显示） ===== */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+      background: radial-gradient(circle at 20% 12%, rgba(114, 67, 245, 0.30), transparent 42%),
+        radial-gradient(circle at 82% 86%, rgba(36, 80, 242, 0.30), transparent 46%),
+        rgba(13, 21, 54, 0.78);
+      backdrop-filter: blur(10px);
+    }
+
+    .overlay.show {
+      display: flex;
+    }
+
+    .overlay-card {
+      width: 100%;
+      max-width: 640px;
+      padding: 34px 36px 30px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 20px;
+      background: linear-gradient(160deg, #1b2350 0%, #232a5c 100%);
+      box-shadow: 0 30px 80px rgba(8, 15, 45, 0.55);
+      color: #eef1ff;
+    }
+
+    .overlay-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 6px;
+    }
+
+    .ov-spinner {
+      width: 36px;
+      height: 36px;
+      flex: none;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.18);
+      border-top-color: #8aa2ff;
+      animation: ov-spin 0.9s linear infinite;
+    }
+
+    @keyframes ov-spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .overlay-card h3 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 850;
+      letter-spacing: 0.5px;
+    }
+
+    .ov-sub {
+      margin: 4px 0 20px 50px;
+      color: #aeb8e8;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .ov-progress {
+      height: 8px;
+      width: 100%;
+      margin-bottom: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+
+    .ov-progress-bar {
+      height: 100%;
+      width: 6%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #3a64ff, #8a59ff);
+      transition: width 0.4s ease;
+    }
+
+    .ov-progress-text {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      color: #aeb8e8;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .ov-events {
+      height: 230px;
+      padding: 14px 16px;
+      margin-bottom: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: 14px;
+      background: rgba(10, 16, 44, 0.55);
+      overflow-y: auto;
+    }
+
+    .ov-events::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .ov-events::-webkit-scrollbar-thumb {
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .ov-event {
+      display: grid;
+      grid-template-columns: 76px 1fr;
+      gap: 12px;
+      align-items: baseline;
+      padding: 7px 0;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+
+    .ov-event:last-child {
+      border-bottom: none;
+    }
+
+    .ov-tag {
+      justify-self: start;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(138, 162, 255, 0.18);
+      color: #bcc8ff;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .ov-tag.searching { background: rgba(56, 189, 248, 0.18); color: #93dbff; }
+    .ov-tag.reasoning { background: rgba(167, 139, 250, 0.20); color: #cdbcff; }
+    .ov-tag.tool { background: rgba(251, 191, 36, 0.18); color: #ffd98a; }
+    .ov-tag.writing { background: rgba(52, 211, 153, 0.18); color: #9af0cf; }
+    .ov-tag.error { background: rgba(248, 113, 113, 0.22); color: #ffb4b4; }
+
+    .ov-text {
+      color: #e6eaff;
+      word-break: break-word;
+    }
+
+    .ov-actions {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .ov-cancel {
+      height: 44px;
+      padding: 0 24px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #dfe5ff;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      font: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .ov-cancel:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
   </style>
 </head>
 <body>
@@ -520,10 +694,10 @@
           <span class="fold">展开/收起</span>
         </summary>
         <div class="card-body grid cols-2">
-          <div class="field"><label>企业名称<span class="required">*</span></label><input type="text" placeholder="例如：某某智能制造有限公司" required /></div>
-          <div class="field"><label>所属行业<span class="required">*</span></label><select required><option>请选择</option><option>教育培训</option><option>制造业</option><option>零售电商</option><option>企业服务</option><option>法律咨询</option><option>医疗健康</option><option>金融</option><option>政府/事业单位</option><option>其他</option></select></div>
-          <div class="field"><label>企业规模<span class="required">*</span></label><select required><option>请选择</option><option>1-20人</option><option>20-50人</option><option>50-200人</option><option>200-500人</option><option>500人以上</option></select></div>
-          <div class="field"><label>所在地</label><input type="text" placeholder="例如：上海 / 深圳 / 成都" /></div>
+          <div class="field"><label>企业名称<span class="required">*</span></label><input type="text" name="m1_company" placeholder="例如：某某智能制造有限公司" required /></div>
+          <div class="field"><label>所属行业<span class="required">*</span></label><select name="m1_industry" required><option value="">请选择</option><option>教育培训</option><option>制造业</option><option>零售电商</option><option>企业服务</option><option>法律咨询</option><option>医疗健康</option><option>金融</option><option>政府/事业单位</option><option>其他</option></select></div>
+          <div class="field"><label>企业规模<span class="required">*</span></label><select name="m1_scale" required><option value="">请选择</option><option>1-20人</option><option>20-50人</option><option>50-200人</option><option>200-500人</option><option>500人以上</option></select></div>
+          <div class="field"><label>所在地</label><input type="text" name="m1_location" placeholder="例如：上海 / 深圳 / 成都" /></div>
         </div>
       </details>
 
@@ -534,13 +708,13 @@
           <span class="fold">展开/收起</span>
         </summary>
         <div class="card-body grid cols-2">
-          <div class="field full"><label>主营产品<span class="required">*</span></label><textarea placeholder="请描述企业主要产品或服务"></textarea></div>
-          <div class="field full"><label>核心业务线</label><textarea placeholder="主要靠哪些业务提供价值、获得收入、支撑经营"></textarea></div>
-          <div class="field full"><span class="label">客户类型</span><div class="option-grid"><label class="option"><input type="checkbox" />B2B</label><label class="option"><input type="checkbox" />B2C</label><label class="option"><input type="checkbox" />B2G</label><label class="option"><input type="checkbox" />混合模式</label></div></div>
-          <div class="field"><label>获客方式</label><textarea placeholder="例如广告投放、渠道转介绍、线索采购、展会等"></textarea></div>
-          <div class="field"><label>销售渠道</label><textarea placeholder="例如直营网销、代理商、门店、平台店铺等"></textarea></div>
-          <div class="field"><label>交付方式</label><textarea placeholder="例如线上交付、项目制交付、到店服务、驻场服务等"></textarea></div>
-          <div class="field"><label>线上线下比例</label><select><option>请选择</option><option>线上为主</option><option>线下为主</option><option>线上线下结合</option><option>自定义比例</option></select></div>
+          <div class="field full"><label>主营产品<span class="required">*</span></label><textarea name="m2_main_product" placeholder="请描述企业主要产品或服务" required></textarea></div>
+          <div class="field full"><label>核心业务线</label><textarea name="m2_core_business" placeholder="主要靠哪些业务提供价值、获得收入、支撑经营"></textarea></div>
+          <div class="field full"><span class="label">客户类型</span><div class="option-grid"><label class="option"><input type="checkbox" name="m2_customer_type" value="B2B" />B2B</label><label class="option"><input type="checkbox" name="m2_customer_type" value="B2C" />B2C</label><label class="option"><input type="checkbox" name="m2_customer_type" value="B2G" />B2G</label><label class="option"><input type="checkbox" name="m2_customer_type" value="混合模式" />混合模式</label></div></div>
+          <div class="field"><label>获客方式</label><textarea name="m2_acquisition" placeholder="例如广告投放、渠道转介绍、线索采购、展会等"></textarea></div>
+          <div class="field"><label>销售渠道</label><textarea name="m2_sales_channel" placeholder="例如直营网销、代理商、门店、平台店铺等"></textarea></div>
+          <div class="field"><label>交付方式</label><textarea name="m2_delivery" placeholder="例如线上交付、项目制交付、到店服务、驻场服务等"></textarea></div>
+          <div class="field"><label>线上线下比例</label><select name="m2_online_offline"><option value="">请选择</option><option>线上为主</option><option>线下为主</option><option>线上线下结合</option><option>自定义比例</option></select></div>
         </div>
       </details>
 
@@ -551,10 +725,10 @@
           <span class="fold">展开/收起</span>
         </summary>
         <div class="card-body grid cols-2">
-          <div class="field full"><label>当前最核心的Top 3问题<span class="required">*</span></label><textarea placeholder="请用 1、2、3 编号填写"></textarea></div>
-          <div class="field full"><span class="label">问题影响范围</span><div class="option-grid"><label class="option"><input type="checkbox" />销售</label><label class="option"><input type="checkbox" />市场</label><label class="option"><input type="checkbox" />客服</label><label class="option"><input type="checkbox" />运营</label><label class="option"><input type="checkbox" />交付</label><label class="option"><input type="checkbox" />生产</label><label class="option"><input type="checkbox" />财务</label><label class="option"><input type="checkbox" />人事</label><label class="option"><input type="checkbox" />管理决策</label><label class="option"><input type="checkbox" />其他</label></div></div>
-          <div class="field full"><span class="label">问题紧急程度</span><div class="option-grid"><label class="option"><input name="urgency" type="radio" />高</label><label class="option"><input name="urgency" type="radio" />中</label><label class="option"><input name="urgency" type="radio" />低</label></div></div>
-          <div class="field full"><label>补充说明</label><textarea placeholder="可补充问题背景、影响结果、已有尝试等"></textarea></div>
+          <div class="field full"><label>当前最核心的Top 3问题<span class="required">*</span></label><textarea name="m3_top3" placeholder="请用 1、2、3 编号填写" required></textarea></div>
+          <div class="field full"><span class="label">问题影响范围</span><div class="option-grid"><label class="option"><input type="checkbox" name="m3_scope" value="销售" />销售</label><label class="option"><input type="checkbox" name="m3_scope" value="市场" />市场</label><label class="option"><input type="checkbox" name="m3_scope" value="客服" />客服</label><label class="option"><input type="checkbox" name="m3_scope" value="运营" />运营</label><label class="option"><input type="checkbox" name="m3_scope" value="交付" />交付</label><label class="option"><input type="checkbox" name="m3_scope" value="生产" />生产</label><label class="option"><input type="checkbox" name="m3_scope" value="财务" />财务</label><label class="option"><input type="checkbox" name="m3_scope" value="人事" />人事</label><label class="option"><input type="checkbox" name="m3_scope" value="管理决策" />管理决策</label><label class="option"><input type="checkbox" name="m3_scope" value="其他" />其他</label></div></div>
+          <div class="field full"><span class="label">问题紧急程度</span><div class="option-grid"><label class="option"><input name="m3_urgency" type="radio" value="高" />高</label><label class="option"><input name="m3_urgency" type="radio" value="中" />中</label><label class="option"><input name="m3_urgency" type="radio" value="低" />低</label></div></div>
+          <div class="field full"><label>补充说明</label><textarea name="m3_notes" placeholder="可补充问题背景、影响结果、已有尝试等"></textarea></div>
         </div>
       </details>
 
@@ -565,11 +739,11 @@
           <span class="fold">展开/收起</span>
         </summary>
         <div class="card-body grid cols-2">
-          <div class="field"><label>关键部门</label><textarea placeholder="例如销售、市场、交付、生产、客服、财务等"></textarea></div>
-          <div class="field"><label>人员规模</label><input type="text" placeholder="例如：销售15人，交付30人" /></div>
-          <div class="field full"><label>核心业务流程</label><textarea placeholder="请描述从获客、销售、交付到售后的主要流程"></textarea></div>
-          <div class="field full"><label>部门协作方式</label><textarea placeholder="例如微信群、飞书、钉钉、会议、表格、系统流转等"></textarea></div>
-          <div class="field full"><span class="label">当前流程是否清晰</span><div class="option-grid"><label class="option"><input name="flow" type="radio" />清晰</label><label class="option"><input name="flow" type="radio" />部分清晰</label><label class="option"><input name="flow" type="radio" />不清晰</label><label class="option"><input name="flow" type="radio" />不确定</label></div></div>
+          <div class="field"><label>关键部门</label><textarea name="m4_departments" placeholder="例如销售、市场、交付、生产、客服、财务等"></textarea></div>
+          <div class="field"><label>人员规模</label><input type="text" name="m4_headcount" placeholder="例如：销售15人，交付30人" /></div>
+          <div class="field full"><label>核心业务流程</label><textarea name="m4_core_process" placeholder="请描述从获客、销售、交付到售后的主要流程"></textarea></div>
+          <div class="field full"><label>部门协作方式</label><textarea name="m4_collaboration" placeholder="例如微信群、飞书、钉钉、会议、表格、系统流转等"></textarea></div>
+          <div class="field full"><span class="label">当前流程是否清晰</span><div class="option-grid"><label class="option"><input name="m4_flow_clarity" type="radio" value="清晰" />清晰</label><label class="option"><input name="m4_flow_clarity" type="radio" value="部分清晰" />部分清晰</label><label class="option"><input name="m4_flow_clarity" type="radio" value="不清晰" />不清晰</label><label class="option"><input name="m4_flow_clarity" type="radio" value="不确定" />不确定</label></div></div>
         </div>
       </details>
 
@@ -580,9 +754,9 @@
           <span class="fold">展开/收起</span>
         </summary>
         <div class="card-body grid">
-          <div class="field"><span class="label">企业现有系统<span class="required">*</span></span><div class="option-grid"><label class="option"><input type="checkbox" />Excel</label><label class="option"><input type="checkbox" />企业微信</label><label class="option"><input type="checkbox" />飞书</label><label class="option"><input type="checkbox" />钉钉</label><label class="option"><input type="checkbox" />CRM</label><label class="option"><input type="checkbox" />ERP</label><label class="option"><input type="checkbox" />OA</label><label class="option"><input type="checkbox" />财务系统</label><label class="option"><input type="checkbox" />工单系统</label><label class="option"><input type="checkbox" />知识库</label><label class="option"><input type="checkbox" />数据库</label><label class="option"><input type="checkbox" />自研系统</label><label class="option"><input type="checkbox" />其他</label></div></div>
-          <div class="field"><label>系统使用情况说明</label><textarea placeholder="请说明主要系统的使用深度、覆盖部门和当前问题"></textarea></div>
-          <div class="field"><span class="label">系统之间是否打通</span><div class="option-grid"><label class="option"><input name="integration" type="radio" />已打通</label><label class="option"><input name="integration" type="radio" />部分打通</label><label class="option"><input name="integration" type="radio" />基本没有打通</label><label class="option"><input name="integration" type="radio" />不清楚</label></div></div>
+          <div class="field"><span class="label">企业现有系统<span class="required">*</span></span><div class="option-grid"><label class="option"><input type="checkbox" name="m5_systems" value="Excel" />Excel</label><label class="option"><input type="checkbox" name="m5_systems" value="企业微信" />企业微信</label><label class="option"><input type="checkbox" name="m5_systems" value="飞书" />飞书</label><label class="option"><input type="checkbox" name="m5_systems" value="钉钉" />钉钉</label><label class="option"><input type="checkbox" name="m5_systems" value="CRM" />CRM</label><label class="option"><input type="checkbox" name="m5_systems" value="ERP" />ERP</label><label class="option"><input type="checkbox" name="m5_systems" value="OA" />OA</label><label class="option"><input type="checkbox" name="m5_systems" value="财务系统" />财务系统</label><label class="option"><input type="checkbox" name="m5_systems" value="工单系统" />工单系统</label><label class="option"><input type="checkbox" name="m5_systems" value="知识库" />知识库</label><label class="option"><input type="checkbox" name="m5_systems" value="数据库" />数据库</label><label class="option"><input type="checkbox" name="m5_systems" value="自研系统" />自研系统</label><label class="option"><input type="checkbox" name="m5_systems" value="其他" />其他</label></div></div>
+          <div class="field"><label>系统使用情况说明</label><textarea name="m5_systems_usage" placeholder="请说明主要系统的使用深度、覆盖部门和当前问题"></textarea></div>
+          <div class="field"><span class="label">系统之间是否打通</span><div class="option-grid"><label class="option"><input name="m5_integration" type="radio" value="已打通" />已打通</label><label class="option"><input name="m5_integration" type="radio" value="部分打通" />部分打通</label><label class="option"><input name="m5_integration" type="radio" value="基本没有打通" />基本没有打通</label><label class="option"><input name="m5_integration" type="radio" value="不清楚" />不清楚</label></div></div>
         </div>
       </details>
 
@@ -593,13 +767,13 @@
           <span class="fold">展开/收起</span>
         </summary>
         <div class="card-body grid cols-2">
-          <div class="field full"><label>数据内容<span class="required">*</span></label><textarea placeholder="请说明数据类型、数据规模，如客户数据、订单数据、知识文档、工单记录等"></textarea></div>
-          <div class="field full"><label>数据位置</label><textarea placeholder="请说明数据来源系统、数据存储位置"></textarea></div>
-          <div class="field full"><span class="label">数据形态</span><div class="option-grid"><label class="option"><input name="dataType" type="radio" />结构化数据为主</label><label class="option"><input name="dataType" type="radio" />非结构化文档为主</label><label class="option"><input name="dataType" type="radio" />图片音视频较多</label><label class="option"><input name="dataType" type="radio" />多种数据混合</label><label class="option"><input name="dataType" type="radio" />不清楚</label></div></div>
-          <div class="field"><label>数据质量</label><select><option>请选择</option><option>较好</option><option>一般</option><option>较差</option><option>不清楚</option></select></div>
-          <div class="field"><label>数据更新频率</label><select><option>请选择</option><option>实时更新</option><option>每日更新</option><option>每周更新</option><option>不定期更新</option><option>基本不更新</option></select></div>
-          <div class="field full"><span class="label">数据接入情况</span><div class="option-grid"><label class="option"><input name="dataAccess" type="radio" />可导出</label><label class="option"><input name="dataAccess" type="radio" />可API接入</label><label class="option"><input name="dataAccess" type="radio" />需要人工整理</label><label class="option"><input name="dataAccess" type="radio" />暂不可接入</label><label class="option"><input name="dataAccess" type="radio" />不清楚</label></div></div>
-          <div class="field full"><label>数据安全要求</label><textarea placeholder="请说明权限情况、敏感程度、使用授权、脱敏要求等"></textarea></div>
+          <div class="field full"><label>数据内容<span class="required">*</span></label><textarea name="m6_data_content" placeholder="请说明数据类型、数据规模，如客户数据、订单数据、知识文档、工单记录等" required></textarea></div>
+          <div class="field full"><label>数据位置</label><textarea name="m6_data_location" placeholder="请说明数据来源系统、数据存储位置"></textarea></div>
+          <div class="field full"><span class="label">数据形态</span><div class="option-grid"><label class="option"><input name="m6_data_form" type="radio" value="结构化数据为主" />结构化数据为主</label><label class="option"><input name="m6_data_form" type="radio" value="非结构化文档为主" />非结构化文档为主</label><label class="option"><input name="m6_data_form" type="radio" value="图片音视频较多" />图片音视频较多</label><label class="option"><input name="m6_data_form" type="radio" value="多种数据混合" />多种数据混合</label><label class="option"><input name="m6_data_form" type="radio" value="不清楚" />不清楚</label></div></div>
+          <div class="field"><label>数据质量</label><select name="m6_data_quality"><option value="">请选择</option><option>较好</option><option>一般</option><option>较差</option><option>不清楚</option></select></div>
+          <div class="field"><label>数据更新频率</label><select name="m6_data_freq"><option value="">请选择</option><option>实时更新</option><option>每日更新</option><option>每周更新</option><option>不定期更新</option><option>基本不更新</option></select></div>
+          <div class="field full"><span class="label">数据接入情况</span><div class="option-grid"><label class="option"><input name="m6_data_access" type="radio" value="可导出" />可导出</label><label class="option"><input name="m6_data_access" type="radio" value="可API接入" />可API接入</label><label class="option"><input name="m6_data_access" type="radio" value="需要人工整理" />需要人工整理</label><label class="option"><input name="m6_data_access" type="radio" value="暂不可接入" />暂不可接入</label><label class="option"><input name="m6_data_access" type="radio" value="不清楚" />不清楚</label></div></div>
+          <div class="field full"><label>数据安全要求</label><textarea name="m6_data_security" placeholder="请说明权限情况、敏感程度、使用授权、脱敏要求等"></textarea></div>
         </div>
       </details>
 
@@ -610,9 +784,9 @@
           <span class="fold">展开/收起</span>
         </summary>
         <div class="card-body grid">
-          <div class="field"><label>AI优先解决目标Top 5<span class="required">*</span></label><textarea placeholder="请按优先级填写，例如 1. 客服自动回复 2. 销售线索评分"></textarea></div>
-          <div class="field"><span class="label">目标类型</span><div class="option-grid"><label class="option"><input type="checkbox" />自动获客</label><label class="option"><input type="checkbox" />销售辅助</label><label class="option"><input type="checkbox" />知识库问答</label><label class="option"><input type="checkbox" />客服提效</label><label class="option"><input type="checkbox" />流程自动化</label><label class="option"><input type="checkbox" />经营分析</label><label class="option"><input type="checkbox" />内容生成</label><label class="option"><input type="checkbox" />员工培训</label><label class="option"><input type="checkbox" />数据分析</label><label class="option"><input type="checkbox" />其他</label></div></div>
-          <div class="field"><label>期望效果</label><textarea placeholder="例如节省时间、降低成本、提升转化、减少错误、提升管理可视化等"></textarea></div>
+          <div class="field"><label>AI优先解决目标Top 5<span class="required">*</span></label><textarea name="m7_goals_top5" placeholder="请按优先级填写，例如 1. 客服自动回复 2. 销售线索评分" required></textarea></div>
+          <div class="field"><span class="label">目标类型</span><div class="option-grid"><label class="option"><input type="checkbox" name="m7_goal_types" value="自动获客" />自动获客</label><label class="option"><input type="checkbox" name="m7_goal_types" value="销售辅助" />销售辅助</label><label class="option"><input type="checkbox" name="m7_goal_types" value="知识库问答" />知识库问答</label><label class="option"><input type="checkbox" name="m7_goal_types" value="客服提效" />客服提效</label><label class="option"><input type="checkbox" name="m7_goal_types" value="流程自动化" />流程自动化</label><label class="option"><input type="checkbox" name="m7_goal_types" value="经营分析" />经营分析</label><label class="option"><input type="checkbox" name="m7_goal_types" value="内容生成" />内容生成</label><label class="option"><input type="checkbox" name="m7_goal_types" value="员工培训" />员工培训</label><label class="option"><input type="checkbox" name="m7_goal_types" value="数据分析" />数据分析</label><label class="option"><input type="checkbox" name="m7_goal_types" value="其他" />其他</label></div></div>
+          <div class="field"><label>期望效果</label><textarea name="m7_expected" placeholder="例如节省时间、降低成本、提升转化、减少错误、提升管理可视化等"></textarea></div>
         </div>
       </details>
 
@@ -623,11 +797,11 @@
           <span class="fold">展开/收起</span>
         </summary>
         <div class="card-body grid cols-2">
-          <div class="field"><label>企业所处行业</label><input type="text" placeholder="例如：职业教育 / 工业设备 / 法律服务" /></div>
-          <div class="field"><label>细分赛道</label><input type="text" placeholder="例如：成人职业培训 / 汽车零部件" /></div>
-          <div class="field full"><label>主要竞争对手</label><textarea placeholder="请列出主要竞争对手或对标企业"></textarea></div>
-          <div class="field"><label>行业趋势</label><textarea placeholder="请描述行业增长、技术变化、客户需求变化等"></textarea></div>
-          <div class="field"><label>外部压力</label><textarea placeholder="例如价格竞争、客户流失、监管变化、技术升级、同行AI应用等"></textarea></div>
+          <div class="field"><label>企业所处行业</label><input type="text" name="m8_industry" placeholder="例如：职业教育 / 工业设备 / 法律服务" /></div>
+          <div class="field"><label>细分赛道</label><input type="text" name="m8_segment" placeholder="例如：成人职业培训 / 汽车零部件" /></div>
+          <div class="field full"><label>主要竞争对手</label><textarea name="m8_competitors" placeholder="请列出主要竞争对手或对标企业"></textarea></div>
+          <div class="field"><label>行业趋势</label><textarea name="m8_trends" placeholder="请描述行业增长、技术变化、客户需求变化等"></textarea></div>
+          <div class="field"><label>外部压力</label><textarea name="m8_pressure" placeholder="例如价格竞争、客户流失、监管变化、技术升级、同行AI应用等"></textarea></div>
         </div>
       </details>
 
@@ -638,13 +812,13 @@
           <span class="fold">展开/收起</span>
         </summary>
         <div class="card-body grid cols-2">
-          <div class="field"><label>资金情况</label><textarea></textarea></div>
-          <div class="field"><label>战略调整</label><textarea></textarea></div>
-          <div class="field"><label>业务收缩或扩张</label><textarea></textarea></div>
-          <div class="field"><label>组织调整</label><textarea></textarea></div>
-          <div class="field"><label>新产品发布</label><textarea></textarea></div>
-          <div class="field"><label>政策变化</label><textarea></textarea></div>
-          <div class="field full"><label>是否存在其他重大变化</label><textarea></textarea></div>
+          <div class="field"><label>资金情况</label><textarea name="m9_funding"></textarea></div>
+          <div class="field"><label>战略调整</label><textarea name="m9_strategy"></textarea></div>
+          <div class="field"><label>业务收缩或扩张</label><textarea name="m9_scale_change"></textarea></div>
+          <div class="field"><label>组织调整</label><textarea name="m9_org_change"></textarea></div>
+          <div class="field"><label>新产品发布</label><textarea name="m9_new_product"></textarea></div>
+          <div class="field"><label>政策变化</label><textarea name="m9_policy"></textarea></div>
+          <div class="field full"><label>是否存在其他重大变化</label><textarea name="m9_other_change"></textarea></div>
         </div>
       </details>
 
@@ -655,13 +829,13 @@
           <span class="fold">展开/收起</span>
         </summary>
         <div class="card-body grid cols-2">
-          <div class="field"><label>预算范围</label><select><option>暂不确定</option><option>1万以内</option><option>1-5万</option><option>5-20万</option><option>20万以上</option><option>自定义</option></select></div>
-          <div class="field"><label>时间要求</label><select><option>暂不确定</option><option>1周内</option><option>2-4周</option><option>1-3个月</option><option>3个月以上</option></select></div>
-          <div class="field"><label>可投入人力</label><input type="text" placeholder="例如：业务负责人1人，IT支持1人" /></div>
-          <div class="field"><span class="label">系统权限</span><div class="option-grid"><label class="option"><input name="sysAuth" type="radio" />权限充分</label><label class="option"><input name="sysAuth" type="radio" />部分权限</label><label class="option"><input name="sysAuth" type="radio" />权限较少</label><label class="option"><input name="sysAuth" type="radio" />不确定</label></div></div>
-          <div class="field full"><span class="label">数据权限</span><div class="option-grid"><label class="option"><input name="dataAuth" type="radio" />可使用</label><label class="option"><input name="dataAuth" type="radio" />部分可使用</label><label class="option"><input name="dataAuth" type="radio" />暂不可使用</label><label class="option"><input name="dataAuth" type="radio" />不确定</label></div></div>
-          <div class="field"><label>合规要求</label><textarea placeholder="例如隐私保护、行业监管、数据出境、客户授权等"></textarea></div>
-          <div class="field"><label>其他限制</label><textarea placeholder="例如预算审批、团队排期、系统不可改造等"></textarea></div>
+          <div class="field"><label>预算范围</label><select name="m10_budget"><option>暂不确定</option><option>1万以内</option><option>1-5万</option><option>5-20万</option><option>20万以上</option><option>自定义</option></select></div>
+          <div class="field"><label>时间要求</label><select name="m10_timeline"><option>暂不确定</option><option>1周内</option><option>2-4周</option><option>1-3个月</option><option>3个月以上</option></select></div>
+          <div class="field"><label>可投入人力</label><input type="text" name="m10_manpower" placeholder="例如：业务负责人1人，IT支持1人" /></div>
+          <div class="field"><span class="label">系统权限</span><div class="option-grid"><label class="option"><input name="m10_sys_auth" type="radio" value="权限充分" />权限充分</label><label class="option"><input name="m10_sys_auth" type="radio" value="部分权限" />部分权限</label><label class="option"><input name="m10_sys_auth" type="radio" value="权限较少" />权限较少</label><label class="option"><input name="m10_sys_auth" type="radio" value="不确定" />不确定</label></div></div>
+          <div class="field full"><span class="label">数据权限</span><div class="option-grid"><label class="option"><input name="m10_data_auth" type="radio" value="可使用" />可使用</label><label class="option"><input name="m10_data_auth" type="radio" value="部分可使用" />部分可使用</label><label class="option"><input name="m10_data_auth" type="radio" value="暂不可使用" />暂不可使用</label><label class="option"><input name="m10_data_auth" type="radio" value="不确定" />不确定</label></div></div>
+          <div class="field"><label>合规要求</label><textarea name="m10_compliance" placeholder="例如隐私保护、行业监管、数据出境、客户授权等"></textarea></div>
+          <div class="field"><label>其他限制</label><textarea name="m10_other_limit" placeholder="例如预算审批、团队排期、系统不可改造等"></textarea></div>
         </div>
       </details>
     </form>
@@ -671,8 +845,27 @@
     <div class="bottom-tip">当前为MVP阶段，建议先填写关键信息，后续可在访谈中补充完善。</div>
     <div class="bottom-buttons">
       <button class="btn secondary" type="button">保存草稿</button>
-      <a class="btn primary" href="diagnosis-report.html">生成AI诊断报告 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      <button class="btn primary" type="button" id="btnDiagnose">生成AI诊断报告 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>
     </div>
   </div>
+
+  <!-- ===== 分析中遮罩：实时展示 codex 检索/推理/工具/写作进度，默认隐藏 ===== -->
+  <div class="overlay" id="diagnoseOverlay" aria-hidden="true">
+    <div class="overlay-card" role="dialog" aria-modal="true" aria-label="AI 正在分析">
+      <div class="overlay-head">
+        <span class="ov-spinner" aria-hidden="true"></span>
+        <h3>AI 正在分析…</h3>
+      </div>
+      <p class="ov-sub">智能体正在基于你填写的信息进行真实诊断，请稍候。期间将实时展示检索、推理、工具调用与报告写作进度。</p>
+      <div class="ov-progress"><div class="ov-progress-bar" id="ovBar"></div></div>
+      <div class="ov-progress-text"><span id="ovPhase">正在启动…</span><span id="ovPercent">6%</span></div>
+      <div class="ov-events" id="ovEvents" aria-live="polite"></div>
+      <div class="ov-actions">
+        <button class="ov-cancel" type="button" id="btnCancel">取消诊断</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/form.js"></script>
 </body>
 </html>
