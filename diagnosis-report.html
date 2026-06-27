@@ -380,6 +380,32 @@
     .bottom-buttons { display: flex; gap: 10px; flex-shrink: 0; }
 
     svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* AI 顾问深度解读：内置极简 markdown 渲染样式 */
+    .markdown-body { color: #34436c; font-size: 15px; line-height: 1.85; }
+    .markdown-body h1 { margin: 6px 0 14px; font-size: 23px; color: var(--ink); }
+    .markdown-body h2 { margin: 22px 0 12px; font-size: 19px; color: var(--ink); border-bottom: 0; padding: 0; }
+    .markdown-body h3 { margin: 18px 0 10px; font-size: 16px; color: #23314e; }
+    .markdown-body p { margin: 0 0 12px; }
+    .markdown-body ul { margin: 0 0 14px; padding-left: 22px; }
+    .markdown-body li { margin: 4px 0; }
+    .markdown-body strong { color: var(--ink); font-weight: 850; }
+    .markdown-body .md-empty { color: var(--soft); }
+
+    /* 空数据提示遮罩 */
+    .empty-state {
+      position: fixed; inset: 0; z-index: 60;
+      display: grid; place-items: center;
+      background: rgba(246, 248, 252, .92);
+      backdrop-filter: blur(4px);
+    }
+    .empty-card {
+      width: 420px; max-width: 90vw; padding: 34px 30px; text-align: center;
+      border: 1px solid var(--line); border-radius: 20px;
+      background: #fff; box-shadow: var(--shadow);
+    }
+    .empty-card h3 { margin: 0 0 10px; font-size: 22px; }
+    .empty-card p { margin: 0 0 22px; color: var(--muted); line-height: 1.7; font-size: 15px; }
   </style>
 </head>
 <body>
@@ -390,9 +416,9 @@
     </a>
     <div class="status"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="m9 12 2 2 4-4"/></svg>诊断报告已生成</div>
     <div class="top-actions">
-      <a class="btn" href="diagnosis-form.html">重新诊断</a>
-      <button class="btn">复制报告</button>
-      <button class="btn primary">导出PDF</button>
+      <a class="btn" id="btnRediagnose" href="diagnosis-form.html">重新诊断</a>
+      <button class="btn" id="btnCopy">复制报告</button>
+      <button class="btn primary" id="btnPrint">导出PDF</button>
     </div>
   </nav>
 
@@ -403,11 +429,11 @@
         <h1>企业AI诊断报告</h1>
         <p class="subtitle">基于企业基础信息、业务模式、核心痛点、系统工具、数据情况与AI目标生成，帮助快速判断AI化现状、主要短板、可切入机会和下一步行动建议。</p>
         <div class="meta">
-          <span>企业名称：某制造业集团</span>
-          <span>行业：制造业</span>
-          <span>规模：200-500人</span>
-          <span>所在地：上海</span>
-          <span>生成时间：2026-06-14 13:40</span>
+          <span id="metaCompany">企业名称：—</span>
+          <span id="metaIndustry">行业：—</span>
+          <span id="metaScale">规模：—</span>
+          <span id="metaLocation">所在地：—</span>
+          <span id="metaTime">生成时间：—</span>
         </div>
       </div>
       <aside class="status-box">
@@ -437,6 +463,7 @@
       <a class="navlink" href="#d9"><span class="num">9</span>风险与意愿</a>
       <a class="navlink" href="#opportunities"><span class="num">T</span>Top 3机会</a>
       <a class="navlink" href="#poc"><span class="num">P</span>POC建议</a>
+      <a class="navlink" href="#narrative"><span class="num">AI</span>顾问解读</a>
     </aside>
 
     <div class="content">
@@ -447,12 +474,12 @@
         </div>
         <div class="section-body">
           <div class="overview-grid">
-            <div class="metric"><span class="label">AI就绪度阶段</span><strong>探索期</strong><p>已有意识与部分数字化基础，尚未形成稳定落地机制。</p></div>
-            <div class="metric"><span class="label">综合评分</span><strong>62/100</strong><p>适合从局部高频场景启动，不建议一开始做系统级改造。</p></div>
-            <div class="metric"><span class="label">推荐切入策略</span><p>优先从高频、重复、低风险、数据相对可获得的场景切入。</p></div>
-            <div class="metric"><span class="label">POC建议</span><p>建议先做2-4周轻量验证，用小范围数据与真实流程验证价值。</p></div>
+            <div class="metric"><span class="label">AI就绪度阶段</span><strong id="ovStage">—</strong><p id="ovStageReason">—</p></div>
+            <div class="metric"><span class="label">综合评分</span><strong id="ovScore">—</strong><p id="ovScoreReason">—</p></div>
+            <div class="metric"><span class="label">推荐切入策略</span><p id="ovEntry">—</p></div>
+            <div class="metric"><span class="label">POC建议</span><p id="ovPoc">—</p></div>
           </div>
-          <div class="conclusion">一句话结论：该企业具备一定AI应用基础，但数据治理和组织协同仍需补强，建议优先选择低风险、高可见度的AI试点场景。</div>
+          <div class="conclusion" id="ovConclusion">一句话结论：—</div>
         </div>
       </section>
 
@@ -461,114 +488,54 @@
           <h2>九维诊断总览</h2>
           <p>九个维度共同判断企业当前AI化现状、短板和可推进空间。</p>
         </div>
-        <div class="section-body dimension-grid">
-          <div class="dim-card"><div class="dim-top"><h3>行业定位</h3><span class="score">6.8/10</span></div><span class="pill">一般</span><p>制造业AI渗透加速，企业处在跟进窗口期。</p><div class="bar"><span style="width:68%"></span></div></div>
-          <div class="dim-card"><div class="dim-top"><h3>业务模式</h3><span class="score">7.0/10</span></div><span class="pill good">较好</span><p>流程链条清楚，预测、质检与售后存在AI增量点。</p><div class="bar"><span style="width:70%"></span></div></div>
-          <div class="dim-card"><div class="dim-top"><h3>产品/服务结构</h3><span class="score">6.2/10</span></div><span class="pill">一般</span><p>产品层次初步成型，高价值定制服务可被AI增强。</p><div class="bar"><span style="width:62%"></span></div></div>
-          <div class="dim-card"><div class="dim-top"><h3>技术现状</h3><span class="score">5.8/10</span></div><span class="pill warn">待提升</span><p>系统较多但打通不足，数据可用性需要核验。</p><div class="bar"><span style="width:58%"></span></div></div>
-          <div class="dim-card"><div class="dim-top"><h3>团队能力</h3><span class="score">6.0/10</span></div><span class="pill">一般</span><p>管理层有意愿，但缺少明确AI项目负责人。</p><div class="bar"><span style="width:60%"></span></div></div>
-          <div class="dim-card"><div class="dim-top"><h3>客户画像</h3><span class="score">6.5/10</span></div><span class="pill">一般</span><p>客户需求稳定，交付透明度和响应速度可改善。</p><div class="bar"><span style="width:65%"></span></div></div>
-          <div class="dim-card"><div class="dim-top"><h3>竞争格局</h3><span class="score">6.4/10</span></div><span class="pill">一般</span><p>同行开始试点AI，仍存在差异化展示窗口。</p><div class="bar"><span style="width:64%"></span></div></div>
-          <div class="dim-card"><div class="dim-top"><h3>资源禀赋</h3><span class="score">6.9/10</span></div><span class="pill good">较好</span><p>行业know-how和历史项目数据具备放大潜力。</p><div class="bar"><span style="width:69%"></span></div></div>
-          <div class="dim-card"><div class="dim-top"><h3>风险与意愿</h3><span class="score">5.6/10</span></div><span class="pill warn">待提升</span><p>预算、权限和员工使用意愿仍需访谈确认。</p><div class="bar"><span style="width:56%"></span></div></div>
+        <div class="section-body dimension-grid" id="dimGrid">
+          <!-- 九维总览卡由 report.js 按 dimensions[9] 注入（.dim-card） -->
         </div>
       </section>
 
       <section class="section-card analysis-card" id="d1">
-        <div class="analysis-title"><span class="badge-num">01</span><div><h2>行业定位</h2><p>赛道分析、AI渗透率判断</p></div><span class="pill">6.8/10</span></div>
-        <div class="quad">
-          <div class="mini"><h4>诊断结论</h4><p>企业位于制造业数字化升级赛道，行业AI渗透处于从试点向规模应用过渡阶段。</p><div class="tagrow"><span class="smalltag">中度渗透</span><span class="smalltag">窗口期</span></div></div>
-          <div class="mini"><h4>关键发现</h4><ul><li>质检、预测、排产是高频AI场景</li><li>同业标杆已开始布局视觉与预测模型</li></ul></div>
-          <div class="mini"><h4>AI机会</h4><p>优先选择生产质检和供应链预测，能更快展示业务价值。</p></div>
-          <div class="mini"><h4>改进建议</h4><p>建立行业案例库，明确与同行AI应用的对标指标。</p></div>
-        </div>
+        <div class="analysis-title"><span class="badge-num">01</span><div><h2 data-dim-name>行业定位</h2><p>赛道分析、AI渗透率判断</p></div><span class="pill" data-dim-pill>—</span></div>
+        <div class="quad" data-dim-body></div>
       </section>
 
       <section class="section-card analysis-card" id="d2">
-        <div class="analysis-title"><span class="badge-num">02</span><div><h2>业务模式</h2><p>核心盈利逻辑、AI增量点识别</p></div><span class="pill good">7.0/10</span></div>
-        <div class="quad">
-          <div class="mini"><h4>诊断结论</h4><p>核心盈利来自稳定订单交付与客户复购，AI增量点集中在预测、响应和交付效率。</p></div>
-          <div class="mini"><h4>关键发现</h4><p>客户多为B2B，销售周期较长，交付质量和成本控制影响利润。</p></div>
-          <div class="mini"><h4>AI机会</h4><div class="flow"><div class="flow-box">收入来源</div><div class="arrow">→</div><div class="flow-box">关键流程</div><div class="arrow">→</div><div class="flow-box">AI增量点</div></div></div>
-          <div class="mini"><h4>改进建议</h4><p>围绕销售线索、需求预测、交付异常预警做流程拆解。</p></div>
-        </div>
+        <div class="analysis-title"><span class="badge-num">02</span><div><h2 data-dim-name>业务模式</h2><p>核心盈利逻辑、AI增量点识别</p></div><span class="pill" data-dim-pill>—</span></div>
+        <div class="quad" data-dim-body></div>
       </section>
 
       <section class="section-card analysis-card" id="d3">
-        <div class="analysis-title"><span class="badge-num">03</span><div><h2>产品/服务结构</h2><p>三层产品矩阵诊断、AI嵌入点匹配</p></div><span class="pill">6.2/10</span></div>
-        <div class="section-body">
-          <table class="table">
-            <tr><th>产品层级</th><th>当前状态</th><th>AI嵌入点</th></tr>
-            <tr><td>引流品</td><td>标准化产品资料与样品服务</td><td>智能问答、报价辅助、客户需求识别</td></tr>
-            <tr><td>利润品</td><td>批量订单与稳定交付</td><td>需求预测、质量异常识别、交付排程优化</td></tr>
-            <tr><td>高客单价定制/深度服务</td><td>依赖项目经验和工程师判断</td><td>方案生成、历史案例检索、专家知识助手</td></tr>
-          </table>
-        </div>
+        <div class="analysis-title"><span class="badge-num">03</span><div><h2 data-dim-name>产品/服务结构</h2><p>三层产品矩阵诊断、AI嵌入点匹配</p></div><span class="pill" data-dim-pill>—</span></div>
+        <div class="quad" data-dim-body></div>
       </section>
 
       <section class="section-card analysis-card" id="d4">
-        <div class="analysis-title"><span class="badge-num">04</span><div><h2>技术现状</h2><p>现有系统评估、数据基础盘点</p></div><span class="pill warn">5.8/10</span></div>
-        <div class="section-body">
-          <table class="table">
-            <tr><th>评估项</th><th>当前判断</th><th>风险</th></tr>
-            <tr><td>已有系统</td><td>ERP、CRM、Excel、企业微信、财务系统</td><td>多系统并行，数据口径不一致</td></tr>
-            <tr><td>系统打通</td><td>部分打通</td><td>需要确认API和导出权限</td></tr>
-            <tr><td>数据基础</td><td>订单、客户、工单、质检记录较完整</td><td>结构化程度和缺失率待核验</td></tr>
-            <tr><td>接入难度</td><td>中等</td><td>建议先用导出数据完成POC</td></tr>
-          </table>
-        </div>
+        <div class="analysis-title"><span class="badge-num">04</span><div><h2 data-dim-name>技术现状</h2><p>现有系统评估、数据基础盘点</p></div><span class="pill" data-dim-pill>—</span></div>
+        <div class="quad" data-dim-body></div>
       </section>
 
       <section class="section-card analysis-card" id="d5">
-        <div class="analysis-title"><span class="badge-num">05</span><div><h2>团队能力</h2><p>决策者AI认知度、内部配合力量化</p></div><span class="pill">6.0/10</span></div>
-        <div class="quad">
-          <div class="mini"><h4>决策者AI认知度</h4><p>中等偏上，关注ROI和落地周期。</p><div class="bar"><span style="width:70%"></span></div></div>
-          <div class="mini"><h4>内部配合意愿</h4><p>业务侧有兴趣，但担心额外工作量。</p><div class="bar"><span style="width:62%"></span></div></div>
-          <div class="mini"><h4>负责人配置</h4><p>需要明确业务负责人和IT接口人。</p><div class="bar"><span style="width:52%"></span></div></div>
-          <div class="mini"><h4>承接能力</h4><p>适合轻量试点，暂不建议复杂平台化建设。</p><div class="bar"><span style="width:58%"></span></div></div>
-        </div>
+        <div class="analysis-title"><span class="badge-num">05</span><div><h2 data-dim-name>团队能力</h2><p>决策者AI认知度、内部配合力量化</p></div><span class="pill" data-dim-pill>—</span></div>
+        <div class="quad" data-dim-body></div>
       </section>
 
       <section class="section-card analysis-card" id="d6">
-        <div class="analysis-title"><span class="badge-num">06</span><div><h2>客户画像</h2><p>终端客户分析、AI体验改善路径</p></div><span class="pill">6.5/10</span></div>
-        <div class="quad">
-          <div class="mini"><h4>客户痛点</h4><p>响应速度、交付透明度、质量稳定性是关键体验痛点。</p></div>
-          <div class="mini"><h4>AI改善路径</h4><p>智能客服、订单进度问答、异常预警和售后知识库。</p></div>
-          <div class="mini"><h4>预期价值</h4><p>减少重复咨询，提升客户对交付节点的可见度。</p></div>
-          <div class="mini"><h4>建议</h4><p>先从内部客服知识库开始，再扩展到客户侧门户。</p></div>
-        </div>
+        <div class="analysis-title"><span class="badge-num">06</span><div><h2 data-dim-name>客户画像</h2><p>终端客户分析、AI体验改善路径</p></div><span class="pill" data-dim-pill>—</span></div>
+        <div class="quad" data-dim-body></div>
       </section>
 
       <section class="section-card analysis-card" id="d7">
-        <div class="analysis-title"><span class="badge-num">07</span><div><h2>竞争格局</h2><p>同业AI先行者扫描、差异化机会</p></div><span class="pill">6.4/10</span></div>
-        <div class="section-body">
-          <table class="table">
-            <tr><th>竞品动态</th><th>AI应用情况</th><th>差异化机会</th></tr>
-            <tr><td>大型制造集团</td><td>已试点视觉质检和预测维护</td><td>用更轻量的POC速度抢占客户认知</td></tr>
-            <tr><td>区域竞争企业</td><td>多停留在数字化系统升级</td><td>打造AI辅助交付和质量可视化卖点</td></tr>
-            <tr><td>新兴智能工厂服务商</td><td>强调自动化设备与AI模型</td><td>结合行业know-how形成服务差异</td></tr>
-          </table>
-        </div>
+        <div class="analysis-title"><span class="badge-num">07</span><div><h2 data-dim-name>竞争格局</h2><p>同业AI先行者扫描、差异化机会</p></div><span class="pill" data-dim-pill>—</span></div>
+        <div class="quad" data-dim-body></div>
       </section>
 
       <section class="section-card analysis-card" id="d8">
-        <div class="analysis-title"><span class="badge-num">08</span><div><h2>资源禀赋</h2><p>独占性资源识别、AI放大路径</p></div><span class="pill good">6.9/10</span></div>
-        <div class="quad">
-          <div class="mini"><h4>已有资源</h4><p>历史订单、质检记录、客户沟通记录、工程案例。</p></div>
-          <div class="mini"><h4>行业know-how</h4><p>工程师经验和质量判断规则具备知识化价值。</p></div>
-          <div class="mini"><h4>AI放大路径</h4><p>经验沉淀 → 知识库 → 决策辅助 → 流程自动化。</p></div>
-          <div class="mini"><h4>壁垒判断</h4><p>若数据持续积累，可形成行业场景壁垒。</p></div>
-        </div>
+        <div class="analysis-title"><span class="badge-num">08</span><div><h2 data-dim-name>资源禀赋</h2><p>独占性资源识别、AI放大路径</p></div><span class="pill" data-dim-pill>—</span></div>
+        <div class="quad" data-dim-body></div>
       </section>
 
       <section class="section-card analysis-card" id="d9">
-        <div class="analysis-title"><span class="badge-num">09</span><div><h2>风险与意愿</h2><p>投入意愿判断、落地障碍预判</p></div><span class="pill warn">5.6/10</span></div>
-        <div class="quad">
-          <div class="mini"><h4>投入意愿</h4><p>管理层愿意了解，但预算和试点边界未完全明确。</p><div class="tagrow"><span class="smalltag">中等</span></div></div>
-          <div class="mini"><h4>约束条件</h4><p>2-4周内可做轻量验证，系统权限需要进一步确认。</p></div>
-          <div class="mini"><h4>主要风险</h4><ul><li>数据质量不足</li><li>员工使用意愿不稳定</li><li>权限与合规审查周期</li></ul></div>
-          <div class="mini"><h4>建议</h4><p>先选择非核心生产系统、低权限数据完成第一阶段验证。</p></div>
-        </div>
+        <div class="analysis-title"><span class="badge-num">09</span><div><h2 data-dim-name>风险与意愿</h2><p>投入意愿判断、落地障碍预判</p></div><span class="pill" data-dim-pill>—</span></div>
+        <div class="quad" data-dim-body></div>
       </section>
 
       <section class="section-card" id="opportunities">
@@ -576,10 +543,8 @@
           <h2>Top 3 AI机会点推荐</h2>
           <p>优先级综合考虑业务价值、实施难度、数据可得性和组织承接能力。</p>
         </div>
-        <div class="section-body opportunity-grid">
-          <div class="opportunity"><div><h3>生产质检智能化</h3><p>质检重复度高、价值可见，适合作为首个展示型POC。</p></div><div><div class="cell-label">业务环节</div><div class="cell-value">生产/质检</div></div><div><div class="cell-label">关联维度</div><div class="cell-value">技术现状、资源禀赋</div></div><div><div class="cell-label">价值/难度</div><div class="cell-value">高 / 中</div></div><div><div class="cell-label">优先级</div><span class="pill good">第一优先</span></div></div>
-          <div class="opportunity"><div><h3>供应链需求预测</h3><p>改善备货和交付计划，但需要较完整历史订单数据。</p></div><div><div class="cell-label">业务环节</div><div class="cell-value">销售/供应链</div></div><div><div class="cell-label">关联维度</div><div class="cell-value">业务模式、数据情况</div></div><div><div class="cell-label">价值/难度</div><div class="cell-value">高 / 中</div></div><div><div class="cell-label">优先级</div><span class="pill">第二优先</span></div></div>
-          <div class="opportunity"><div><h3>内部知识助手</h3><p>沉淀工程案例和售后经验，降低新人学习和跨部门沟通成本。</p></div><div><div class="cell-label">业务环节</div><div class="cell-value">交付/售后</div></div><div><div class="cell-label">关联维度</div><div class="cell-value">团队能力、客户画像</div></div><div><div class="cell-label">价值/难度</div><div class="cell-value">中 / 低</div></div><div><div class="cell-label">优先级</div><span class="pill">第二优先</span></div></div>
+        <div class="section-body opportunity-grid" id="oppGrid">
+          <!-- 机会点由 report.js 按 opportunities 注入（.opportunity） -->
         </div>
       </section>
 
@@ -589,16 +554,12 @@
           <p>用二维矩阵判断哪些AI机会适合优先试点，哪些需要先创造条件。</p>
         </div>
         <div class="section-body">
-          <div class="matrix">
+          <div class="matrix" id="matrixBox">
             <div class="quadrant q1">高价值 + 高可行：优先试点</div>
             <div class="quadrant q2">高价值 + 低可行：创造条件后推进</div>
             <div class="quadrant q3">低价值 + 高可行：轻量自动化</div>
             <div class="quadrant q4">低价值 + 低可行：暂缓</div>
-            <div class="point p1">生产质检智能化</div>
-            <div class="point p2">内部知识助手</div>
-            <div class="point p3">需求预测</div>
-            <div class="point p4">客服问答</div>
-            <div class="point p5">内容生成</div>
+            <!-- 散点 .point 由 report.js 按 matrix(value/feasibility) 注入定位 -->
             <div class="axis-x">业务价值 →</div>
             <div class="axis-y">实施可行性 →</div>
           </div>
@@ -612,15 +573,11 @@
         </div>
         <div class="section-body poc-grid">
           <div class="highlight">
-            <h3>建议优先验证：生产质检智能化</h3>
-            <p>目标是在2-4周内使用历史质检样本和小范围真实数据，验证AI对缺陷识别、质检记录归因和异常预警的辅助价值。</p>
+            <h3 id="pocRecommended">建议优先验证：—</h3>
+            <p id="pocGoal">—</p>
           </div>
-          <div class="checklist">
-            <div class="check">MVP/POC目标：验证识别准确率、人工节省时间和异常发现提前量。</div>
-            <div class="check">最小投入资源：业务负责人1名、质检专家1名、数据/IT接口人1名。</div>
-            <div class="check">关键参与角色：管理决策人、生产负责人、质检负责人、IT支持。</div>
-            <div class="check">验收指标示例：识别准确率、质检耗时降低、异常召回率、使用满意度。</div>
-            <div class="check">预期产出：试点报告、效果数据、下一阶段扩展方案。</div>
+          <div class="checklist" id="pocChecklist">
+            <!-- 清单项由 report.js 按 poc.checklist 注入（.check） -->
           </div>
         </div>
       </section>
@@ -633,26 +590,27 @@
         <div class="section-body two-col">
           <div class="list-card">
             <h3>风险提示</h3>
-            <ul>
-              <li>数据质量风险：历史数据缺失、标签不一致、口径不统一。</li>
-              <li>系统接入风险：API权限、导出权限和系统改造周期不明确。</li>
-              <li>员工使用意愿风险：担心AI增加工作量或影响岗位安全感。</li>
-              <li>组织协同风险：业务、IT、管理层责任边界不清。</li>
-              <li>AI输出准确性风险：模型结果需要人工复核和闭环反馈。</li>
-              <li>合规与权限风险：敏感数据、客户授权和脱敏要求需确认。</li>
+            <ul id="riskList">
+              <!-- 风险项由 report.js 按 risks 注入 -->
             </ul>
           </div>
           <div class="list-card">
             <h3>下一步访谈问题</h3>
-            <ul>
-              <li>当前最希望AI优先解决的业务问题是什么？</li>
-              <li>哪些数据可以导出或接入？</li>
-              <li>是否有明确预算和试点周期？</li>
-              <li>谁是最终决策人和业务负责人？</li>
-              <li>哪个部门最愿意配合AI试点？</li>
-              <li>现有系统是否支持API或数据导出？</li>
-              <li>对数据安全和合规有什么要求？</li>
+            <ul id="interviewList">
+              <!-- 访谈问题由 report.js 按 interview_questions 注入 -->
             </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-card" id="narrative">
+        <div class="section-head">
+          <h2>AI 顾问深度解读</h2>
+          <p>由 AI 顾问结合企业填写信息生成的整体研判与落地建议，供管理层完整阅读。</p>
+        </div>
+        <div class="section-body">
+          <div class="markdown-body" id="narrativeBody">
+            <!-- consultant_narrative_md 由 report.js 用内置极简 markdown 渲染 -->
           </div>
         </div>
       </section>
@@ -660,13 +618,14 @@
       <section class="bottom-actions">
         <p>本报告为AI初步诊断结果，正式方案需结合客户访谈、数据核验与POC验证进一步确认。</p>
         <div class="bottom-buttons">
-          <button class="btn">复制完整报告</button>
-          <button class="btn">导出PDF</button>
+          <button class="btn" id="btnCopy2">复制完整报告</button>
+          <button class="btn" id="btnPrint2">导出PDF</button>
           <button class="btn primary">生成方案建议</button>
           <a class="btn" href="diagnosis-form.html">重新填写信息</a>
         </div>
       </section>
     </div>
   </main>
+  <script src="assets/js/report.js"></script>
 </body>
 </html>

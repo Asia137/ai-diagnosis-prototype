@@ -1,0 +1,34 @@
+# 路来智能 · 企业 AI 诊断智能体 —— Codex 运行配置
+# 本文件由「Codex 控制台」配置页（codex-console.html）读写，也可手动编辑。
+# 后端 server.js 会读取本文件，并在 spawn codex 时按需注入对应参数。
+
+# 联网检索模式：控制诊断时是否实时联网搜索。
+#   live     —— 实时联网检索（默认，结论更贴近最新行业信息）
+#   cached   —— 仅用缓存/历史信息，不发起新的实时检索
+#   disabled —— 完全关闭联网，仅依据用户填写信息推理
+# 注意：经 cc-switch 桥接的国产模型(如 DeepSeek/硅基流动)不支持 OpenAI 联网工具，
+# 故默认 disabled；将来换成支持 Responses 联网的 provider(如 OpenAI 官方)可改回 live。
+web_search = "disabled"
+
+# 使用的模型（留空表示用 codex 默认模型）。
+# 例如：model = "gpt-5-codex"
+model = ""
+
+# 沙箱模式：诊断为只读分析，建议保持 read-only（codex 不写盘、不执行系统命令）。
+#   read-only        —— 只读（推荐）
+#   workspace-write  —— 允许写工作区
+#   danger-full-access —— 完全放开（不建议）
+sandbox = "read-only"
+
+# ---------------------------------------------------------------------------
+# MCP 服务器（可选）：为诊断接入外部工具 / 数据源。
+# 每个服务器用一个 [mcp_servers.<name>] 段，<name> 自定义，例如下面的 example。
+# 配置后取消注释即可生效；也可在配置页里增删。
+#
+# [mcp_servers.example]
+# command = "npx"
+# args = ["-y", "@some/mcp-server"]
+# # 该 MCP 进程的环境变量（可选）
+# [mcp_servers.example.env]
+# SOME_TOKEN = "your-token-here"
+# ---------------------------------------------------------------------------
